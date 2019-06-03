@@ -1,4 +1,4 @@
-This page describes ways in which this implementation differs from Steve Dekorte's original C implementation of Io. As shorthand, "iolang" means this implementation, and "Io" means the original implementation. (The same rule holds in most places throughout the source code.)
+This page describes ways in which this implementation differs from Steve Dekorte's original C implementation of Io. As shorthand on this page, "iolang" means this implementation, and "Io" means the original implementation. (The same rule holds in most places throughout the source code as well.)
 
 # Concurrency
 
@@ -45,3 +45,13 @@ method(
 Functionally, the only difference between the implementations is that Io explicitly passes the stop status of evaluating `m` and iolang does so implicitly as a property of the method itself.
 
 One other potential (though unlikely) issue is that most CFunctions in iolang consume `continue` and `break` stops. This means that uses of those methods in unusual places like the condition of an `if` or inside top-level parentheses (the Object slot with the empty string as its name) will cause them to be ignored. This behavior is likely to change to match Io's, however.
+
+# Sequence
+
+Sequence has several significant differences. The primary differences regard encoding. String literals are encoded in UTF-8 instead of ASCII. iolang uses UTF-16 and UTF-32 instead of UCS-2 and UCS-4. The Sequence methods `asUCS2` and `asUCS4` do not exist, and `setEncoding` will not accept `"ucs2"` or `"ucs4"` as an argument. iolang accepts Latin-1 as a (preferred) synonym for ASCII. There is a new `asLatin1` method analogous to `asUTF8` and friends to convert to Latin-1.
+
+iolang's sequences generally have worse performance in both memory usage and speed of operations than Io's. Io uses type punning of the underlying data in Sequence objects for efficient conversions between item types. iolang avoids this due to stronger typing in Go, which means that converting to a new data type involves copying the entire sequence. Additionally, when converting to a larger item type, iolang will discard any bytes that don't fit into a complete element. `"abc" asMutable setItemType("uint16") size` will be 2 in Io (reading past the end of the allocated array) but 1 in iolang. (I might eventually change iolang's behavior in this regard to match Io's, zero-padding the data as needed to convert the entire buffer.)
+
+In iolang, converting a Sequence to a string is a particularly expensive operation if the encoding is not UTF-8. Most methods that treat the Sequence as a string, including `asString` and anything that involves "characters" rather than "elements," convert to string internally. If you plan to use more than a few of the methods implemented in `sequence-string.go` (`initSequence()` in `sequence.go` organizes methods by file), it's a good idea to convert to UTF-8 as early as possible.
+
+Some Sequence methods are not implemented. Instead of the four ordered comparison operators, iolang implements compare, which the Object implementations of `<`, `>=`, &c. use. The `translate` method is not implemented, because I can't figure out what it's supposed to do for multi-byte item types and the Io interpreter segfaults when I try it. The `cPrint` method is not implemented because it seems to be the same as `Object print`.

@@ -55,3 +55,16 @@ iolang's sequences generally have worse performance in both memory usage and spe
 In iolang, converting a Sequence to a string is a particularly expensive operation if the encoding is not UTF-8. Most methods that treat the Sequence as a string, including `asString` and anything that involves "characters" rather than "elements," convert to string internally. If you plan to use more than a few of the methods implemented in `sequence-string.go` (`initSequence()` in `sequence.go` organizes methods by file), it's a good idea to convert to UTF-8 as early as possible.
 
 Some Sequence methods are not implemented. Instead of the four ordered comparison operators, iolang implements compare, which the Object implementations of `<`, `>=`, &c. use. The `translate` method is not implemented, because I can't figure out what it's supposed to do for multi-byte item types and the Io interpreter segfaults when I try it. The `cPrint` method is not implemented because it seems to be the same as `Object print`.
+
+# Minor Differences
+
+The differences below are unlikely to cause issues with real-world programs.
+
+## Numeric Literals
+
+iolang's lexer behaves differently with certain forms of numeric literals:
+
+* Io parses `0xabcdefghi` as a single hexadecimal number with the value 0xabcdef. The `ghi` component remains in the message text, but it is ignored for the message's cachedResult. iolang parses the same text as a hexadecimal token `0xabcdef` and an identifier token `ghi`.
+* Io parses `1234.` as an identifier. iolang parses it as a number with 1234 as its value.
+* Io parses `1234e` as an identifier. iolang produces an error with this form.
+* Io parses `1234x` as a number `1234` and an identifier `x`. iolang produces an error with this form.

@@ -56,6 +56,14 @@ In iolang, converting a Sequence to a string is a particularly expensive operati
 
 Some Sequence methods are not implemented. Instead of the four ordered comparison operators, iolang implements compare, which the Object implementations of `<`, `>=`, &c. use. The `translate` method is not implemented, because I can't figure out what it's supposed to do for multi-byte item types and the Io interpreter segfaults when I try it. The `cPrint` method is not implemented because it seems to be the same as `Object print`.
 
+# No Proxies
+
+Io implements "proxies" as objects that "become" other objects by replacing the object at the proxy's address. This is possible and (relatively) safe because Io's objects are all one C struct type, only having different method and data pointers. In iolang, every sort of object that carries some machine-level data is a distinct type, and there is no way to change an object's type or have an object of one type gain the value of another. Rather than trampolining every object pointer, iolang does not provide true proxies. This has a few consequences that hopefully won't impact programs:
+
+- Future objects remain Future objects forever. Once the promised value is available, the Future's `Activate` method activates that instead, and its `forward` slot delegates to the value. This means that the `getSlot` method will return the Future itself, which in turn means that activatable objects (usually just methods) inside Futures can't be accessed other than to activate them. Additionally, using `getSlot("someFutureSlot") type` will always produce "Future".
+- There is no FutureProxy type.
+- There is no `Object become` method.
+
 # Minor Differences
 
 The differences below are unlikely to cause issues with real-world programs.

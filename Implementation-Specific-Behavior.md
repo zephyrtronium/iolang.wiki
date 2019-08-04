@@ -64,6 +64,12 @@ Io implements "proxies" as objects that "become" other objects by replacing the 
 - There is no FutureProxy type.
 - There is no `Object become` method.
 
+# Date
+
+The Date methods `zone` and `convertToZone` don't exist; iolang provides `convertToLocation` using location names that Go's `time.LoadLocation` accepts (e.g. "America/New_York"), and `location` that returns either "Local" or "UTC", instead.
+
+`cpuSecondsToRun` measures real time, not CPU time.
+
 # Minor Differences
 
 The differences below are unlikely to cause issues with real-world programs.

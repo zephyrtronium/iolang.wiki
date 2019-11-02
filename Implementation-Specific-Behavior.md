@@ -87,3 +87,7 @@ iolang's lexer behaves differently with certain forms of numeric literals:
 * Io parses `1234.` as an identifier. iolang parses it as a number with 1234 as its value.
 * Io parses `1234e` as an identifier. iolang produces an error with this form.
 * Io parses `1234x` as a number `1234` and an identifier `x`. iolang produces an error with this form.
+
+## Object
+
+* `shallowCopy` makes a shallow copy of the receiver's protos in iolang. In Io, the result has no protos.

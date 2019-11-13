@@ -2,4 +2,4 @@ This page documents the slots on Core in a new iolang VM. Most of these are the 
 
 # Core
 
-* Object
+* [Object](Object)

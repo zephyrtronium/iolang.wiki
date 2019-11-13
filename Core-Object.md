@@ -1,0 +1,103 @@
+Object is Io's basic type. With a few exceptions to implement special behavior, every object contains Core Object in its proto graph.
+
+## Slots
+
+Except where noted otherwise, any control flow resulting from evaluating arguments to CFunctions passes through to the caller. Any named argument that is not provided evaluates to `nil`, and any extra arguments are ignored and not evaluated. Furthermore, "String" is used as shorthand in return values to mean an immutable Sequence with UTF-8 encoding.
+
+* (empty string) (synonym `evalArg`) - CFunction
+  - Arguments: `arg`: Object. In the original implementation of Io, if `arg` is not provided, then this raises an exception, but this implementation follows the usual convention and evaluates it to `nil` instead.
+  - Description: Evaluates and returns its argument.
+  - Returns: `arg`
+  - Notes: As the empty string slot, this implements parentheses in operator shuffling. `(1 + 2) * 3` effectively parses as `evalArg(1 +(2)) *(3)`.
+* `!=`, `<`, `<=`, `==`, `>`, `>=` - CFunction
+  - Arguments: `other`: Object
+  - Description: Comparison operators. Where these appear, operator shuffling makes the following message their arguments.
+  - Returns: `true` or `false`, depending on the particular method and on the result of `compare`.
+  - Notes: These function similarly to interpreting the result of `receiver compare(call evalArgAt(0))` to provide the usual sense of mathematical order. If the target does not have a `compare` method, then its `uniqueId` is compared to that of the evaluated argument result. (`Object compare` exists, so this should never happen directly, although that method implements the same behavior.) `compare` methods should be written so that if there is no particular order between the receiver and the argument, the order is on the `uniqueId` values instead.
+* `ancestorWithSlot` - CFunction
+  - Arguments: `slot`: Sequence
+  - Description: Returns the first object in the receiver's proto graph that has a slot with the given name. This does not check the receiver first, but if the receiver is in its own protos (`Lobby` is one such case), then it can be returned. The search order is otherwise the same as in `getSlot`.
+  - Returns: Object with a slot named `slot`, or nil if there was none.
+  - Exceptions: Generic exception if `slot` is not a Sequence.
+* `appendProto` - CFunction
+  - Arguments: `proto`: Object
+  - Description: Appends an object to the receiver's proto list. Slot lookups will proceed into that object and its ancestors if the slot is not found among the child's previous protos.
+  - Returns: receiver
+* `asGoRepr` - CFunction
+  - No arguments.
+  - Description: Debug method that formats its receiver's primitive value in its Go representation, i.e. performs `fmt.Sprintf("%#v", <receiver value>)`.
+  - Returns: String
+* `asString` - CFunction
+  - No arguments.
+  - Description: Creates a generic string representation of the receiver of the form `"Type_0xAddress"`.
+  - Returns: String
+  - Notes: As special cases, if the receiver is identically `Lobby`, `Core`, or `Core Object`, then the result uses the respective name in place of `Type`. Additionally, certain types override this behavior in ways other than providing their own `asString` methods.
+* `asyncSend` (synonym `@@`, an operator) - CFunction
+  - Arguments: `msg`: Message (not evaluated in `asyncSend` itself). `msg` is not optional.
+  - Description: Creates a new Future with a running coroutine evaluating `msg` on the receiver.
+  - Returns: `nil`
+  - Exceptions: Generic exception if `msg` is not provided.
+  - Notes: The Future is *not* returned, so that the coroutine starting it doesn't accidentally wait on it.
+* `block` - CFunction
+  - Arguments:
+    + `arg1`, `arg2`, ..., `argN`: Messages (not evaluated). Each `argI` message is used as the name for an argument within the block message; i.e., when activated, the block evaluates the first `N` of the activation arguments in order and assigns the result to the slot on the block locals with the respective arg name before sending the block message. All `argI` arguments to `block` are optional.
+    + `msg`: Message (not evaluated until the block is activated). When the block is activated, it sends `msg` to the receiver. If not provided, the message will be one that always evaluates to `nil`.
+  - Description: Creates a new Block with the given arguments and message.
+  - Returns: Block
+  - Notes: Unlike the result of `method`, the returned block is not marked activatable, so the result of `blk := block(1); blk` will be `blk` itself, not 1.
+* `break` - CFunction
+  - Arguments: `arg`: Object
+  - Description: Sends a `break` control flow signal on the current coroutine, which causes message evaluation loops to exit immediately until it is caught. Looping methods check for this signal and exit, possibly prematurely. The result of any loop that exits this way is `arg`.
+  - Returns: `arg`, but the returned value usually is not visible.
+* `clone` - CFunction
+  - No arguments.
+  - Description: Creates a clone of the receiver, i.e. a new object with empty slots and the receiver in its protos. Additionally activates the `init` slot of the clone, if it exists in its lookup chain (without attempting to forward).
+  - Returns: clone of the receiver
+  - Notes:
+    + If the receiver has a type that carries a primitive value, then the value of the clone will depend on the particular type.
+    + Although `clone` itself cannot raise an exception, the `init` slot might when it is activated, which will be passed through to the caller of `clone`.
+* `cloneWithoutInit` - CFunction
+  - No arguments.
+  - Description: Creates a clone of the receiver, as in `clone`, but does not attempt to activate its `init` slot.
+  - Returns: clone of the receiver
+  - Notes: Like `clone`, if the receiver has a type that carries a primitive value, then the value of the clone will depend on the particular type.
+* `compare` - CFunction
+  - Arguments: `other`: Object
+  - Description: Implements the default order of objects based on `uniqueId` values.
+  - Returns: `-1` if the receiver's numeric ID is less than that of `other`, `1` if greater, or `0` if equal.
+* `contextWithSlot` - CFunction
+  - Arguments: `slot`: Sequence
+  - Description: Returns the first object in the receiver's usual `getSlot` order that has a slot named `slot`. This is like `ancestorWithSlot`, but it checks the receiver first.
+  - Returns: Object with a slot named `slot`, or `nil` if there was none.
+  - Exceptions: Generic exception if `slot` is not a Sequence.
+* `continue` - CFunction
+  - Arguments: `arg`: Object
+  - Description: Sends a `continue` control flow signal on the current coroutine, which causes message evaluation loops to exit immediately until it is caught. Loop methods catch this signal and proceed as normal; combined with message exiting, this causes the innermost executing loop to immediately restart. If this causes the loop to cease execution, then the result of the loop method will be `arg`.
+  - Returns: `arg`, but the returned value usually is not visible.
+  - Notes: In the original Io implementation, `continue` does not have any evaluated arguments, and the existing loop result is used if `continue` causes the loop to exit.
+* `do` - CFunction
+  - Arguments: `msg`: Message (special evaluation semantics)
+  - Description: Evaluates `msg` in the context of the receiver, meaning that each terminator (newline or semicolon) sets the receiver for the following message to be the receiver of `do`.
+  - Returns: receiver
+* `doMessage` - CFunction
+  - Arguments:
+    + `msg`: Message (as the result of evaluation)
+    + `context`: Object. Optional; default is the receiver.
+  - Description: Evaluates `msg` in the context of the receiver, with slot lookups occurring on `context` rather than always the receiver. Similar to `do`, but the first argument must evaluate to a Message object: `doMessage(message(foo bar))`.
+  - Returns: result of evaluating `msg`
+  - Exceptions: Generic exception if `msg` is not a Message object.
+* `doString` - CFunction
+  - Arguments:
+    + `str`: Sequence
+    + `label`: Sequence. Optional; default `"doString"`.
+  - Description: Parses and evaluates `str` as Io code in the context of the receiver. The messages parsed from the string have the provided label.
+  - Returns: result of evaluating the code parsed from `str`
+  - Exceptions: Generic exception if `str` is not a Sequence, or if `label` is provided and is not a Sequence.
+* `evalArgAndReturnNil` - CFunction
+  - Arguments: `arg`: Object
+  - Description: Evaluates its argument and returns `nil`.
+  - Returns: `nil`
+* `evalArgAndReturnSelf` - CFunction
+  - Arguments: `arg`: Object
+  - Description: Evaluates its argument and returns the receiver.
+  - Returns: receiver

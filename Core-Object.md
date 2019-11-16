@@ -116,6 +116,7 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Exceptions:
     + Generic exception if `start`, `stop`, or `step` (if given) is not a Number.
     + Generic exception if the number of arguments is not 4 or 5.
+  - Example: `for(x, 0, 25, 5, x println)` prints 0, 5, 10, 15, 20, and 25, and returns 25 (as the result of 25 println). The `x` slot in the current context remains 25 after the loop exits.
 * `foreachSlot` - CFunction
   - Arguments:
     + `key`: Message (only name is used). Optional.
@@ -127,3 +128,4 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
     + Evaluate `msg` in the current context. If the result has a break control flow signal, exit the loop. If the result has a return or a raised exception, it continues propagating (and the loop exits immediately).
   - Returns: last evaluated result when the loop exits, or nil if the receiver has no slots.
   - Exceptions: Generic exception if the number of arguments is not 2 or 3.
+  - Example: `Object clone do(x := 1; y := 2) foreachSlot(slot, value, "#{slot}: #{value}, " interpolate print)` prints either `x: 1, y: 2, ` or `y: 2, x: 1, ` (as the loop executes in random order) and returns either "x: 1, " or "y: 2, ". The `slot` and `value` slots in the current context remain set to the last values they had during the loop.

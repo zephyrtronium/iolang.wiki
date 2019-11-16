@@ -116,3 +116,14 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Exceptions:
     + Generic exception if `start`, `stop`, or `step` (if given) is not a Number.
     + Generic exception if the number of arguments is not 4 or 5.
+* `foreachSlot` - CFunction
+  - Arguments:
+    + `key`: Message (only name is used). Optional.
+    + `val`: Message (only name is used)
+    + `msg`: Message
+  - Description: Performs a loop in random order for each slot on the receiver:
+    + If `key` is given, set the slot on the current context with name given by `key` to the current slot's name.
+    + Set the slot on the current context with name given by `val` to the current slot's value.
+    + Evaluate `msg` in the current context. If the result has a break control flow signal, exit the loop. If the result has a return or a raised exception, it continues propagating (and the loop exits immediately).
+  - Returns: last evaluated result when the loop exits, or nil if the receiver has no slots.
+  - Exceptions: Generic exception if the number of arguments is not 2 or 3.

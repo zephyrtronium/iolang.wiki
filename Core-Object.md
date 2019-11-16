@@ -101,3 +101,18 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Arguments: `arg`: Object
   - Description: Evaluates its argument and returns the receiver.
   - Returns: receiver
+* `for` - CFunction
+  - Arguments:
+    + `slot`: Message (only name is used)
+    + `start`, `stop`: Number
+    + `step`: Number. Optional, default 1.
+    + `msg`: Message
+  - Description: Sets a counter to `start`, then performs a loop:
+    + If the current counter value is strictly greater than `stop` (strictly less if `step` is less than zero), exit the loop.
+    + Set the slot on the current context with name given by `slot` to the current counter value.
+    + Evaluate `msg` in the current context. If the result has a break control flow signal, exit the loop. If the result has a return or a raised exception, it continues propagating (and the loop exits immediately).
+    + Add `step` to the counter.
+  - Returns: last evaluated result when the loop exits, or nil if nothing was evaluated.
+  - Exceptions:
+    + Generic exception if `start`, `stop`, or `step` (if given) is not a Number.
+    + Generic exception if the number of arguments is not 4 or 5.

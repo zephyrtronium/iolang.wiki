@@ -122,10 +122,11 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
     + `key`: Message (only name is used). Optional.
     + `val`: Message (only name is used)
     + `msg`: Message
-  - Description: Performs a loop in random order for each slot on the receiver:
+  - Description: Performs a loop in random order for each local slot on the receiver:
     + If `key` is given, set the slot on the current context with name given by `key` to the current slot's name.
     + Set the slot on the current context with name given by `val` to the current slot's value.
     + Evaluate `msg` in the current context. If the result has a break control flow signal, exit the loop. If the result has a return or a raised exception, it continues propagating (and the loop exits immediately).
   - Returns: last evaluated result when the loop exits, or nil if the receiver has no slots.
   - Exceptions: Generic exception if the number of arguments is not 2 or 3.
+  - Notes: The loop operates on a copy of the object's slots at the time the loop begins. Changes to the object's slots, whether slot names or values and whether made by the loop or by another coroutine, are not visible within the loop.
   - Example: `Object clone do(x := 1; y := 2) foreachSlot(slot, value, "#{slot}: #{value}, " interpolate print)` prints either `x: 1, y: 2, ` or `y: 2, x: 1, ` (as the loop executes in random order) and returns either "x: 1, " or "y: 2, ". The `slot` and `value` slots in the current context remain set to the last values they had during the loop.

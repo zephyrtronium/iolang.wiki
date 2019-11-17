@@ -90,4 +90,7 @@ iolang's lexer behaves differently with certain forms of numeric literals:
 
 ## Object
 
+* `-` calls its argument's `negate` method in iolang, so that it doesn't depend on its type. In Io, the argument must be Number.
+* There is a new `asGoRepr` method, primarily for debugging.
+* `continue` accepts an argument in iolang, which replaces the loop's evaluation result if `continue` causes the loop to exit. In Io, any argument to `continue` is ignored, and if `continue` causes the loop to exit, then the last loop result is returned. (Or it should; `for(x, 0, 2, continue)` seems to return the current coroutine.)
 * `shallowCopy` makes a shallow copy of the receiver's protos in iolang. In Io, the result has no protos.

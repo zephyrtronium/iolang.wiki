@@ -9,11 +9,19 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Description: Evaluates and returns its argument.
   - Returns: `arg`
   - Notes: As the empty string slot, this implements parentheses in operator shuffling. `(1 + 2) * 3` effectively parses as `evalArg(1 +(2)) *(3)`.
-* `!=`, `<`, `<=`, `==`, `>`, `>=` - CFunction
+* `!=`, `<`, `<=`, `==`, `>`, `>=` - CFunctions, operators
   - Arguments: `other`: Object
   - Description: Comparison operators. Where these appear, operator shuffling makes the following message their arguments.
   - Returns: `true` or `false`, depending on the particular method and on the result of `compare`.
   - Notes: These function similarly to interpreting the result of `receiver compare(call evalArgAt(0))` to provide the usual sense of mathematical order. If the target does not have a `compare` method, then its `uniqueId` is compared to that of the evaluated argument result. (`Object compare` exists, so this should never happen directly, although that method implements the same behavior.) `compare` methods should be written so that if there is no particular order between the receiver and the argument, the order is on the `uniqueId` values instead.
+* `-` - Method, an operator
+  - Arguments: `v`: Object
+  - Description: Performs `v negate`.
+  - Returns: Result of `v negate`
+  - Exceptions: Slot miss if `v` has no slot `negate`.
+  - Notes:
+    + Normally this is used to implement algebraic negation, i.e. `-x` parses to `-(x)` to return the negation of `x`. Because of this approach, the unary minus operator has the same precedence as subtraction in Io, unlike in most programming languages. It's noteworthy that the lexer treats e.g. `-1` as two separate tokens, a `-` identifier and a `1` number, so `-1` parses into `-(1)` with the usual operator precedence for subtraction.
+    + In the original Io implementation, this is a CFunction that takes only a Number as its argument.
 * `ancestorWithSlot` - CFunction
   - Arguments: `slot`: Sequence
   - Description: Returns the first object in the receiver's proto graph that has a slot with the given name. This does not check the receiver first, but if the receiver is in its own protos (`Lobby` is one such case), then it can be returned. The search order is otherwise the same as in `getSlot`.
@@ -130,3 +138,28 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Exceptions: Generic exception if the number of arguments is not 2 or 3.
   - Notes: The loop operates on a copy of the object's slots at the time the loop begins. Changes to the object's slots, whether slot names or values and whether made by the loop or by another coroutine, are not visible within the loop.
   - Example: `Object clone do(x := 1; y := 2) foreachSlot(slot, value, "#{slot}: #{value}, " interpolate print)` prints either `x: 1, y: 2, ` or `y: 2, x: 1, ` (as the loop executes in random order) and returns either "x: 1, " or "y: 2, ". The `slot` and `value` slots in the current context remain set to the last values they had during the loop.
+* `futureSend` (synonym `@`, an operator) - CFunction
+  - Arguments: `msg`: Message (not evaluated in `futureSend` itself). `msg` is not optional.
+  - Description: Creates a new Future with a running coroutine evaluating `msg` on the receiver.
+  - Returns: Future
+  - Exceptions: Generic exception if `msg` is not provided.
+* `getLocalSlot` - CFunction
+  - Arguments: `slot`: Sequence
+  - Description: Gets the value of the receiver's slot named `slot`, without activating the slot, and without checking the receiver's protos.
+  - Returns: Object, or `nil` if there was no such slot.
+  - Exceptions: Generic exception if `slot` is not a Sequence.
+* `getSlot` - CFunction
+  - Arguments: `slot`: Sequence
+  - Description: Gets the value of the receiver's slot named `slot`, without activating the slot. If the object does not own the slot locally, its protos are checked in depth-first order without repeats. (This is the same order that the evaluator uses when sending messages.)
+  - Returns: Object, or `nil` if there was no such slot.
+  - Exceptions: Generic exception if `slot` is not a Sequence.
+* `hasLocalSlot` - CFunction
+  - Arguments: `slot`: Sequence
+  - Description: Returns whether the receiver owns a slot named `slot`, without checking protos.
+  - Returns: `true` or `false`
+  - Exceptions: Generic exception if `slot` is not a Sequence.
+* `hasSlot` - Method
+  - Arguments: `slot`: Sequence
+  - Description: Returns whether the receiver or its protos own a slot named `slot`.
+  - Returns: `true` or `false`
+  - Exceptions: Generic exception if `slot` is not a Sequence.

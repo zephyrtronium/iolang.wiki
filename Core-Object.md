@@ -30,6 +30,16 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Description: Send `m` to the receiver if and only if it responds to the first message in `m`'s chain.
   - Returns: Result of evaluating `m` sent to the receiver, or `nil` if the receiver would not respond.
   - Notes: `m` will not send if the slot does exist but has `nil` as its value.
+* `addTrait` - Method
+  - Arguments:
+    + `v`: Object
+    + `res`: Map, optional
+  - Description: Adds the slots from `v` to the receiver. If a slot other than `type` already exists on the receiver, then its new name is gotten from `res` instead. If it is not in `res`, then an exception is raised.
+  - Returns: receiver
+  - Exceptions:
+    + Generic exception if `v` is not provided.
+    + Generic exception if the receiver and `v` share a slot name other than `type` and there is no replacement in `res`.
+    + Generic exception if a replacement in `res` is used but the mapped value is not a Sequence.
 * `ancestorWithSlot` - CFunction
   - Arguments: `slot`: Sequence
   - Description: Returns the first object in the receiver's proto graph that has a slot with the given name. This does not check the receiver first, but if the receiver is in its own protos (`Lobby` is one such case), then it can be returned. The search order is otherwise the same as in `getSlot`.

@@ -18,10 +18,18 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Arguments: `v`: Object
   - Description: Performs `v negate`.
   - Returns: Result of `v negate`
-  - Exceptions: Slot miss if `v` has no slot `negate`.
   - Notes:
     + Normally this is used to implement algebraic negation, i.e. `-x` parses to `-(x)` to return the negation of `x`. Because of this approach, the unary minus operator has the same precedence as subtraction in Io, unlike in most programming languages. It's noteworthy that the lexer treats e.g. `-1` as two separate tokens, a `-` identifier and a `1` number, so `-1` parses into `-(1)` with the usual operator precedence for subtraction.
     + In the original Io implementation, this is a CFunction that takes only a Number as its argument.
+* `..` - Method, an operator
+  - Arguments: `v`: Object
+  - Description: Concatenates the argument's `asString` to the receiver's.
+  - Returns: String
+* `?` - Method, passes stops, an operator
+  - Arguments: `m`: Message
+  - Description: Send `m` to the receiver if and only if it responds to the first message in `m`'s chain.
+  - Returns: Result of evaluating `m` sent to the receiver, or `nil` if the receiver would not respond.
+  - Notes: `m` will not send if the slot does exist but has `nil` as its value.
 * `ancestorWithSlot` - CFunction
   - Arguments: `slot`: Sequence
   - Description: Returns the first object in the receiver's proto graph that has a slot with the given name. This does not check the receiver first, but if the receiver is in its own protos (`Lobby` is one such case), then it can be returned. The search order is otherwise the same as in `getSlot`.

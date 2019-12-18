@@ -1,5 +1,7 @@
 Object is Io's basic type. With a few exceptions to implement special behavior, every object contains Core Object in its proto graph.
 
+Object's proto is Lobby.
+
 ## Slots
 
 Except where noted otherwise, any control flow resulting from evaluating arguments to CFunctions passes through to the caller. Any named argument that is not provided evaluates to `nil`, and any extra arguments are ignored and not evaluated. Furthermore, "String" is used as shorthand in return values to mean an immutable Sequence with UTF-8 encoding.
@@ -45,10 +47,24 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Description: Returns the first object in the receiver's proto graph that has a slot with the given name. This does not check the receiver first, but if the receiver is in its own protos (`Lobby` is one such case), then it can be returned. The search order is otherwise the same as in `getSlot`.
   - Returns: Object with a slot named `slot`, or nil if there was none.
   - Exceptions: Generic exception if `slot` is not a Sequence.
+* `ancestors` - Method
+  - No (public use) arguments.
+  - Description: Constructs a list of the receiver and every proto in its slot lookup chain, in the order they would be checked by `getSlot`.
+  - Returns: List of self and ancestors.
+  - Notes: In most places (e.g. in documentation and the sense of `ancestorWithSlot`), the "ancestors" of an object refers to the protos reachable from that object, but *not* the object itself, unless it is in its own proto graph. This method differs from that usual definition by including the receiver.
+* `and` - Method, an operator
+  - Arguments: `v`: Object
+  - Description: Returns `v isTrue`.
+  - Returns: Result of `v isTrue`
+  - Notes: This is not like Python's `and`; the result is typically either `true` or `false`, not `self`.
 * `appendProto` - CFunction
   - Arguments: `proto`: Object
   - Description: Appends an object to the receiver's proto list. Slot lookups will proceed into that object and its ancestors if the slot is not found among the child's previous protos.
   - Returns: receiver
+* `apropos` - Method
+  - Arguments: `kw`: Sequence
+  - Description: For each slot on Core, if that value contains any slot whose name as lowercase contains `kw`, then print the slot and all matching slots on it.
+  - Returns: `nil`
 * `asGoRepr` - CFunction
   - No arguments.
   - Description: Debug method that formats its receiver's primitive value in its Go representation, i.e. performs `fmt.Sprintf("%#v", <receiver value>)`.

@@ -126,6 +126,17 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Arguments: `msg`: Message (special evaluation semantics)
   - Description: Delegates to `coroWith` and runs the resulting coroutine.
   - Returns: Coroutine
+  - Notes: The "later" part of the name comes from the original Io's scheduler. In iolang, the only difference between `coroDoLater` and `coroDo` is the new coroutine's `runTarget`.
+* `coroFor` - Method
+  - Arguments: `msg`: Message (special evaluation semantics)
+  - Description: Creates a new coroutine with `runMessage` set to `msg` and `runLocals` and `runTarget` set to the current locals. The coroutine is not running.
+  - Returns: Coroutine
+  - Notes: `coroDo` delegates to this method and runs the coroutine.
+* `coroWith` - Method
+  - Arguments: `msg`: Message (special evaluation semantics)
+  - Description: Creates a new coroutine with `runMessage` set to `msg`, `runLocals` set to the current locals, and `runTarget` set to the receiver. The coroutine is not running.
+  - Returns: Coroutine
+  - Notes: `coroDoLater` delegates to this method and runs the coroutine.
 * `do` - CFunction
   - Arguments: `msg`: Message (special evaluation semantics)
   - Description: Evaluates `msg` in the context of the receiver, meaning that each terminator (newline or semicolon) sets the receiver for the following message to be the receiver of `do`.

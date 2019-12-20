@@ -65,6 +65,7 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Arguments: `kw`: Sequence
   - Description: For each slot on Core, if that value contains any slot whose name as lowercase contains `kw`, then print the slot and all matching slots on it.
   - Returns: `nil`
+* `asBoolean` = `true`
 * `asGoRepr` - CFunction
   - No arguments.
   - Description: Debug method that formats its receiver's primitive value in its Go representation, i.e. performs `fmt.Sprintf("%#v", <receiver value>)`.
@@ -117,6 +118,14 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Description: Sends a `continue` control flow signal on the current coroutine, which causes message evaluation loops to exit immediately until it is caught. Loop methods catch this signal and proceed as normal; combined with message exiting, this causes the innermost executing loop to immediately restart. If this causes the loop to cease execution, then the result of the loop method will be `arg`.
   - Returns: `arg`, but the returned value usually is not visible.
   - Notes: In the original Io implementation, `continue` does not have any evaluated arguments, and the existing loop result is used if `continue` causes the loop to exit.
+* `coroDo` - Method
+  - Arguments: `msg`: Message (special evaluation semantics)
+  - Description: Delegates to `coroFor` and runs the resulting coroutine.
+  - Returns: Coroutine
+* `coroDoLater` - Method
+  - Arguments: `msg`: Message (special evaluation semantics)
+  - Description: Delegates to `coroWith` and runs the resulting coroutine.
+  - Returns: Coroutine
 * `do` - CFunction
   - Arguments: `msg`: Message (special evaluation semantics)
   - Description: Evaluates `msg` in the context of the receiver, meaning that each terminator (newline or semicolon) sets the receiver for the following message to be the receiver of `do`.

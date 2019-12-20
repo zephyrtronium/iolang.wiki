@@ -141,6 +141,15 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Description: Creates a new coroutine with `runMessage` set to `msg`, `runLocals` set to the current locals, and `runTarget` set to the receiver. The coroutine is not running.
   - Returns: Coroutine
   - Notes: `coroDoLater` delegates to this method and runs the coroutine.
+* `currentCoro` - Method
+  - No arguments.
+  - Description: Calls `Coroutine currentCoroutine`.
+  - Returns: Coroutine
+* `deprecatedWarning` - Method
+  - Arguments: `alt`: Sequence, optional
+  - Description: Prints a message stating that the calling method is deprecated. If `alt` is given, the displayed message recommends using `alt` instead.
+  - Returns: receiver
+  - Exceptions: Generic exception if not called from within a block.
 * `do` - CFunction
   - Arguments: `msg`: Message (special evaluation semantics)
   - Description: Evaluates `msg` in the context of the receiver, meaning that each terminator (newline or semicolon) sets the receiver for the following message to be the receiver of `do`.
@@ -221,3 +230,26 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Description: Returns whether the receiver or its protos own a slot named `slot`.
   - Returns: `true` or `false`
   - Exceptions: Generic exception if `slot` is not a Sequence.
+* `if` - CFunction
+  - Arguments:
+    + `condition`: Object
+    + `onTrue`: Message, optional
+    + `onFalse`: Message, optional
+  - Description: Evaluates `condition` and activates its `isTrue` slot. Then:
+    + If the result is true: evaluates `onTrue` if it was given, otherwise returns `true`.
+    + Otherwise: evaluates `onFalse` if it was given, otherwise returns `false`.
+  - Returns: Result of evaluating `onTrue` or `onFalse`, as appropriate, or `true` or `false`, as appropriate.
+* `ifError` = `thisContext`
+* `ifNil` = `thisContext`
+* `ifNilEval` = `thisContext`
+* `ifNonNil` = `evalArgAndReturnSelf`
+* `ifNonNilEval` = `evalArg`
+* `in` - Method
+  - Arguments: `l`: Object
+  - Description: Evaluates `l contains(self)`.
+  - Returns: Result of `l contains(self)`
+* `init` = `thisContext`
+* `inlineMethod` - Method
+  - Arguments: `msg`: Message (not evaluated)
+  - Description: Creates an activatable clone of `msg`. (Activating a slot containing an activatable message causes that message to send to the current context, rather than returning the message. It functions similarly to a method, but uses the current locals instead of getting its own, hence "inline.")
+  - Returns: activatable Message

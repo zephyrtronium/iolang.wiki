@@ -70,6 +70,10 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - No arguments.
   - Description: Debug method that formats its receiver's primitive value in its Go representation, i.e. performs `fmt.Sprintf("%#v", <receiver value>)`.
   - Returns: String
+* `asSimpleString` - Method
+  - No arguments.
+  - Description: Creates a generic string representation of the receiver of the form `"Type_0xUniqueID"`.
+  - Returns: String
 * `asString` - CFunction
   - No arguments.
   - Description: Creates a generic string representation of the receiver of the form `"Type_0xAddress"`.

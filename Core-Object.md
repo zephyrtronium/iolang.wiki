@@ -235,7 +235,7 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
     + `condition`: Object
     + `onTrue`: Message, optional
     + `onFalse`: Message, optional
-  - Description: Evaluates `condition` and activates its `isTrue` slot. Then:
+  - Description: Evaluates `condition` and activates its `asBoolean` slot. Then:
     + If the result is true: evaluates `onTrue` if it was given, otherwise returns `true`.
     + Otherwise: evaluates `onFalse` if it was given, otherwise returns `false`.
   - Returns: Result of evaluating `onTrue` or `onFalse`, as appropriate, or `true` or `false`, as appropriate.

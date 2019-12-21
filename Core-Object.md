@@ -253,3 +253,20 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Arguments: `msg`: Message (not evaluated)
   - Description: Creates an activatable clone of `msg`. (Activating a slot containing an activatable message causes that message to send to the current context, rather than returning the message. It functions similarly to a method, but uses the current locals instead of getting its own, hence "inline.")
   - Returns: activatable Message
+* `isActivatable` = `false`
+  - Notes: If `isActivatable` is (identically) `true` and the object has an `activate` slot, then activating a slot containing that object instead activates `activate`. See `setIsActivatable`.
+* `isError` = `false`
+* `isIdenticalTo` - CFunction
+  - Arguments: `obj`: Object
+  - Description: Returns whether the receiver is the same object as `obj`, i.e. they occupy the same memory.
+  - Returns: `true` or `false`
+* `isKindOf` - CFunction
+  - Arguments: `proto`: Object
+  - Description: Returns whether the receiver is identically `proto` or contains `proto` in its ancestors.
+  - Returns: `true` or `false`
+* `isNil` = `false`
+* `isTrue` = `true`
+* `justSerialized` - Method
+  - Arguments: `stream`: Object with `write` method
+  - Description: Writes a serialization of the receiver into `stream`, of the form `Type clone do(slot1 := value1 ...)`. The order of the slots in the serialization is random. Typically, `serialized` should be used instead of `justSerialized` directly.
+  - Returns: Result of `stream write(")\n")`.

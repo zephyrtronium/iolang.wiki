@@ -270,3 +270,14 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Arguments: `stream`: Object with `write` method
   - Description: Writes a serialization of the receiver into `stream`, of the form `Type clone do(slot1 := value1 ...)`. The order of the slots in the serialization is random. Typically, `serialized` should be used instead of `justSerialized` directly.
   - Returns: Result of `stream write(")\n")`.
+* `lazySlot` - Method
+  - Arguments:
+    + `name`: Sequence, optional
+    + `msg`: Message (not evaluated)
+  - Description: Creates a lazy slot, which upon activation evaluates `msg` once and sets itself to the evaluated result. In the one-argument form, the result is a method which should be assigned to the lazy slot name. In the two-argument form, the lazy slot is assigned to the receiver's slot given by `name`.
+  - Returns: Method in the one-argument case; `nil` in the two-argument case.
+  - Notes: Multiple concurrent coroutines accessing a lazy slot before it has been evaluated might cause `msg` to be evaluated multiple times.
+* `lexicalDo` - CFunction
+  - Arguments: `msg`: Message (special evaluation semantics)
+  - Description: Appends `thisLocalContext` to the protos of `thisContext`, evaluates `msg` in the context of `thisContext`, and then removes all instances of `thisLocalContext` from the protos of `thisContext`.
+  - Returns: receiver

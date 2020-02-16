@@ -281,3 +281,22 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Arguments: `msg`: Message (special evaluation semantics)
   - Description: Appends `thisLocalContext` to the protos of `thisContext`, evaluates `msg` in the context of `thisContext`, and then removes all instances of `thisLocalContext` from the protos of `thisContext`.
   - Returns: receiver
+* `list` = `List with` - CFunction
+  - Arguments: any number
+  - Description: Creates a new List containing each subsequent argument evaluated.
+  - Returns: List
+* `loop` - CFunction
+  - Arguments: `msg`: Message
+  - Description: Performs a loop indefinitely. The only way to exit the loop is with `break` or `return` or by raising an exception.
+  - Does not return.
+* `message` - CFunction
+  - Arguments: `msg`: Message
+  - Description: Returns `msg` without evaluating it.
+  - Returns: Message
+* `method` - CFunction
+  - Arguments:
+    + `arg1`, `arg2`, ..., `argN`: Messages (not evaluated). Each `argI` message is used as the name for an argument within the block message; i.e., when activated, the block evaluates the first `N` of the activation arguments in order and assigns the result to the slot on the block locals with the respective arg name before sending the block message. All `argI` arguments to `method` are optional.
+    + `msg`: Message (not evaluated until the block is activated). When the block is activated, it sends `msg` to the receiver. If not provided, the message will be one that always evaluates to `nil`.
+  - Description: Creates a new activatable Block with the given arguments and message.
+  - Returns: Block
+  - Notes: Unlike the result of `block`, the returned block is marked activatable, so the result of `m := method(1); m` will be 1, not `m` itself.

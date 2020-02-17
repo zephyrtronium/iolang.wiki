@@ -300,3 +300,15 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Description: Creates a new activatable Block with the given arguments and message.
   - Returns: Block
   - Notes: Unlike the result of `block`, the returned block is marked activatable, so the result of `m := method(1); m` will be 1, not `m` itself.
+* `newSlot` - Method, synonym `::=`, an assign operator
+  - Arguments:
+    + `slot`: Sequence
+    + `value`: Object
+  - Description: Creates a new slot named `slot` on the receiver, and additionally creates a setter for that slot which updates the slot value on the receiver and returns self for chaining. The setter's name is given by `"set" .. slot asCapitalized`, so e.g. `foo newSlot("bar", 0)` creates both `foo bar` and `foo setBar`.
+  - Returns: `value`
+* `not` = `nil`
+* `or` = `true`
+* `pause` - Method
+  - No arguments.
+  - Description: Calls `currentCoro pause`.
+  - Returns: `currentCoro`

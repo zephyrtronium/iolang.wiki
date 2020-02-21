@@ -312,3 +312,16 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - No arguments.
   - Description: Calls `currentCoro pause`.
   - Returns: `currentCoro`
+* `perform` - CFunction
+  - Arguments:
+    + `p`: Sequence or Message (as result of evaluation)
+    + Any number of additional messages, only if `p` is a Sequence.
+  - Description: If `p` is a Sequence, `perform` creates a new message with name `p` and arguments that are deep copies of each other argument to `perform`, then sends that new message to the receiver. If `p` is a Message, `perform` sends it to the receiver (but does not send its `next`).
+  - Returns: Result of performing the message.
+  - Exceptions: Generic exception if `p` is a Message and there is any other argument to `perform`.
+* `performWithArgList` - CFunction
+  - Arguments:
+    + `name`: Sequence
+    + `args`: List
+  - Description: Sends to the receiver a message with name `name` and arguments that evaluate to the respective elements of `args`.
+  - Returns: Result of performing the message.

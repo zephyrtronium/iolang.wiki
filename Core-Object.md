@@ -325,3 +325,20 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
     + `args`: List
   - Description: Sends to the receiver a message with name `name` and arguments that evaluate to the respective elements of `args`.
   - Returns: Result of performing the message.
+* `prependProto` - CFunction
+  - Arguments: `proto`: Object
+  - Description: Prepends `proto` to the receiver's protos list.
+  - Returns: receiver
+* `proto` - Method
+  - No arguments.
+  - Description: Returns the receiver's first proto, or nil if it has none.
+  - Returns: Object
+* `protos` - CFunction
+  - No arguments.
+  - Description: Returns a list containing the receiver's protos.
+  - Returns: List
+* `raiseIfError` = `thisContext`
+* `removeAllProtos` - CFunction
+  - No arguments.
+  - Description: Removes all protos from the receiver.
+  - Returns: receiver

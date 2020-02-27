@@ -342,3 +342,7 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - No arguments.
   - Description: Removes all protos from the receiver.
   - Returns: receiver
+* `removeAllSlots` - CFunction
+  - No arguments.
+  - Description: Removes all slots from the receiver.
+  - Returns: receiver

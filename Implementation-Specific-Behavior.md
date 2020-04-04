@@ -10,38 +10,6 @@ In iolang, because there is no way to determine which goroutines are currently e
 
 Programs which depend on the single-execution behavior of Io by using `Scheduler yieldingCoros` (or `Coroutine yieldingCoros`) to wait on other coroutines will probably perform poorly in iolang; there is a new `Scheduler coroCount` method that simulates `Scheduler yieldingCoros size` much more efficiently. Using something like `if(Scheduler hasLocalSlot("coroCount") not, Scheduler coroCount := method(yieldingCoros size))` will make cross-compatibility easier. Any new methods to manipulate the scheduler in Io by modifying `yieldingCoros` will fail in iolang, because in iolang, `yieldingCoros` is a CFunction that constructs a list.
 
-# Control Flow and Exceptions
-
-In Io, each coroutine has a "stop status" attribute which the message evaluation loop checks between every message. If the stop status is anything other than normal, then the evaluator returns. CFunctions can inspect the stop status to implement the different types of control flow - e.g. a loop might resume upon encountering a continue status or exit for a break status. Stop statuses correspond to real objects, and blocks can set and inspect each other's stop statuses remotely.
-
-Exceptions are a separate coroutine attribute. Once an exception is set, the coroutine immediately aborts to its parent. `Object try` is a Block that creates a new coroutine to run a message, waits on it, then checks whether it exited due to an exception.
-
-In iolang, control flow is implemented using an independent Go channel for each coroutine. (The channel is actually the primitive value of the coroutine object.) After every performed message, the VM checks its channel; control flow signals in that channel overrides the perform result. For `continue`, `break`, and `return`, there isn't much difference in behavior. However, exceptions (as well as yielding, pausing, and resuming coroutines – but these do not override perform results) are also implemented as Stops. `Object try` is a CFunction that simply runs its argument message and converts an ExceptionStop to the raised value.
-
-There are a few implications of this difference for relatively low-level code. Blocks cannot use each other's stop statuses directly, so anything which used the `stopStatus` method will fail. Methods like `Object switch` that appear transparent to control flow by using `call relayStopStatus` need to be restructured so that the method itself can be set to pass through control flow with `Block setPassStops(true)`. For example, Io's implementation of the `?` operator, which executes a message if and only if there is a slot on the target that will respond to it, is:
-
-```Io
-method(
-    m := call argAt(0)
-    if(self getSlot(m name) != nil,
-        call relayStopStatus(m doInContext(self, call sender))
-    ,
-        nil
-    )
-)
-```
-
-iolang's `?` operator is instead defined as:
-
-```Io
-method(
-    m := call argAt(0)
-    self getSlot(m name) ifNonNilEval(m doInContext(self, call sender))
-) setPassStops(true)
-```
-
-Functionally, the only difference between the implementations is that Io explicitly passes the stop status of evaluating `m` and iolang does so implicitly as a property of the method itself.
-
 # Sequence
 
 Sequence has several significant differences. The primary differences regard encoding. String literals are encoded in UTF-8 instead of ASCII. iolang uses UTF-16 and UTF-32 instead of UCS-2 and UCS-4. The Sequence methods `asUCS2` and `asUCS4` do not exist, and `setEncoding` will not accept `"ucs2"` or `"ucs4"` as an argument. iolang accepts Latin-1 as a (preferred) synonym for ASCII. There is a new `asLatin1` method analogous to `asUTF8` and friends to convert to Latin-1.

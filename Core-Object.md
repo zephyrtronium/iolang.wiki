@@ -79,7 +79,7 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Description: Creates a generic string representation of the receiver of the form `"Type_0xAddress"`.
   - Returns: String
   - Notes: As special cases, if the receiver is identically `Lobby`, `Core`, or `Core Object`, then the result uses the respective name in place of `Type`. Additionally, certain types override this behavior in ways other than providing their own `asString` methods.
-* `asyncSend` (synonym `@@`, an operator) - CFunction
+* `asyncSend` (synonym `@@`, an operator) - CFunction (coreext Future)
   - Arguments: `msg`: Message (not evaluated in `asyncSend` itself). `msg` is not optional.
   - Description: Creates a new Future with a running coroutine evaluating `msg` on the receiver.
   - Returns: `nil`
@@ -122,26 +122,26 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Description: Sends a `continue` control flow signal on the current coroutine, which causes message evaluation loops to exit immediately until it is caught. Loop methods catch this signal and proceed as normal; combined with message exiting, this causes the innermost executing loop to immediately restart. If this causes the loop to cease execution, then the result of the loop method will be `arg`.
   - Returns: `arg`, but the returned value usually is not visible.
   - Notes: In the original Io implementation, `continue` does not have any evaluated arguments, and the existing loop result is used if `continue` causes the loop to exit.
-* `coroDo` - Method
+* `coroDo` - Method (coreext Coroutine)
   - Arguments: `msg`: Message (special evaluation semantics)
   - Description: Delegates to `coroFor` and runs the resulting coroutine.
   - Returns: Coroutine
-* `coroDoLater` - Method
+* `coroDoLater` - Method (coreext Coroutine)
   - Arguments: `msg`: Message (special evaluation semantics)
   - Description: Delegates to `coroWith` and runs the resulting coroutine.
   - Returns: Coroutine
   - Notes: The "later" part of the name comes from the original Io's scheduler. In iolang, the only difference between `coroDoLater` and `coroDo` is the new coroutine's `runTarget`.
-* `coroFor` - Method
+* `coroFor` - Method (coreext Coroutine)
   - Arguments: `msg`: Message (special evaluation semantics)
   - Description: Creates a new coroutine with `runMessage` set to `msg` and `runLocals` and `runTarget` set to the current locals. The coroutine is not running.
   - Returns: Coroutine
   - Notes: `coroDo` delegates to this method and runs the coroutine.
-* `coroWith` - Method
+* `coroWith` - Method (coreext Coroutine)
   - Arguments: `msg`: Message (special evaluation semantics)
   - Description: Creates a new coroutine with `runMessage` set to `msg`, `runLocals` set to the current locals, and `runTarget` set to the receiver. The coroutine is not running.
   - Returns: Coroutine
   - Notes: `coroDoLater` delegates to this method and runs the coroutine.
-* `currentCoro` - Method
+* `currentCoro` - Method (coreext Coroutine)
   - No arguments.
   - Description: Calls `Coroutine currentCoroutine`.
   - Returns: Coroutine
@@ -205,7 +205,7 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Exceptions: Generic exception if the number of arguments is not 2 or 3.
   - Notes: The loop operates on a copy of the object's slots at the time the loop begins. Changes to the object's slots, whether slot names or values and whether made by the loop or by another coroutine, are not visible within the loop.
   - Example: `Object clone do(x := 1; y := 2) foreachSlot(slot, value, "#{slot}: #{value}, " interpolate print)` prints either `x: 1, y: 2, ` or `y: 2, x: 1, ` (as the loop executes in random order) and returns either "x: 1, " or "y: 2, ". The `slot` and `value` slots in the current context remain set to the last values they had during the loop.
-* `futureSend` (synonym `@`, an operator) - CFunction
+* `futureSend` (synonym `@`, an operator) - CFunction (coreext Future)
   - Arguments: `msg`: Message (not evaluated in `futureSend` itself). `msg` is not optional.
   - Description: Creates a new Future with a running coroutine evaluating `msg` on the receiver.
   - Returns: Future
@@ -308,7 +308,7 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - Returns: `value`
 * `not` = `nil`
 * `or` = `true`
-* `pause` - Method
+* `pause` - Method (coreext Coroutine)
   - No arguments.
   - Description: Calls `currentCoro pause`.
   - Returns: `currentCoro`

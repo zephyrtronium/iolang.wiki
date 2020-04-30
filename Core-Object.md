@@ -346,3 +346,14 @@ Except where noted otherwise, any control flow resulting from evaluating argumen
   - No arguments.
   - Description: Removes all slots from the receiver.
   - Returns: receiver
+* `removeProto` - CFunction
+  - Arguments: `proto`: Object
+  - Description: Removes all instances of `proto` from the receiver's protos list.
+  - Returns: receiver
+* `removeSlot` - CFunction
+  - Arguments: `slot`: Sequence
+  - Description: Removes a single named slot from the receiver.
+  - Returns: receiver
+  - Notes:
+    + This does not remove the slot from any ancestor (unless the object is its own ancestor).
+    + This provides no indication of whether the slot existed prior to removal; e.g., this does not raise an exception if the slot did not exist.
